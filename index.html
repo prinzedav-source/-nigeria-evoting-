@@ -18,25 +18,21 @@ canvas{border:1px solid #999;width:100%;height:140px;touch-action:none;backgroun
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head><body>
 <header><h1>🇳🇬 INEC E-Voting Portal</h1><p id="status">Loading...</p></header>
-
 <div class="card" id="home">
 <input id="vin" placeholder="Registered VIN"><input id="phone" placeholder="Phone Number">
 <select id="pu"><option>PU 001 - Ward A, Kaduna North</option><option>PU 002 - Ward A, Kaduna North</option><option>PU 003 - Ward B, Kaduna South</option></select>
 <button onclick="sendOTP()">BVAS Accreditation & Send OTP</button>
 <button class="blue" onclick="showSPO()">SPO / EC8B / IReV Results</button>
 <button class="dark" onclick="show('login')">Admin / EO Login</button></div>
-
 <div class="card hidden" id="login"><h2>Admin Login</h2>
 <input id="aEmail" placeholder="Admin Email"><input id="aPass" type="password" placeholder="Password">
 <button onclick="adminLogin()">Login Securely</button><button onclick="location.reload()">Back</button></div>
-
 <div class="card hidden" id="admin"><h2>Admin Online</h2>
 <button id="toggleBtn" onclick="toggleElection()">Close / Open Election</button>
 <h3>Register Voter + QR Card</h3>
 <input id="rVin" placeholder="VIN"><input id="rName" placeholder="Full Name">
 <select id="rPu"><option>PU 001 - Ward A, Kaduna North</option><option>PU 002 - Ward A, Kaduna North</option><option>PU 003 - Ward B, Kaduna South</option></select>
-<button onclick="registerVoter()">Register & Generate Voter Card</button>
-<div id="voterCard"></div>
+<button onclick="registerVoter()">Register & Generate Voter Card</button><div id="voterCard"></div>
 <h3>Add Candidate</h3>
 <select id="cElection"><option>Presidential</option><option>Senatorial</option><option>House of Reps</option></select>
 <input id="cName" placeholder="Candidate Name"><input id="cParty" placeholder="Party">
@@ -44,26 +40,20 @@ canvas{border:1px solid #999;width:100%;height:140px;touch-action:none;backgroun
 <button onclick="addCandidate()">Add Candidate Online</button><div id="candList"></div>
 <button class="red" onclick="firebase.auth().signOut();location.reload()">Logout</button>
 <button onclick="location.reload()">Back</button></div>
-
 <div class="card hidden" id="otpBox"><h2>Enter OTP</h2><p id="otpMsg"></p>
 <input id="otp" placeholder="4-digit OTP"><button onclick="verifyOTP()">Verify OTP</button></div>
-
 <div class="card hidden" id="ballot"><h2 id="title"></h2><div id="parties"></div>
 <button onclick="next()">Thumbprint Confirm & Continue</button></div>
-
 <div class="card hidden" id="result"><h2>EC8A Result</h2><p id="puName"></p><div id="res"></div>
-<h3>IReV Upload</h3><p>Upload EC8A photo, party agent sign below:</p>
-<input id="ec8aPhoto" type="file" accept="image/*">
+<h3>IReV Upload</h3><input id="ec8aPhoto" type="file" accept="image/*">
 <input id="agentName" placeholder="Party Agent Name"><input id="agentParty" placeholder="Agent Party">
 <canvas id="signPad" width="500" height="140"></canvas>
 <button class="dark" onclick="clearSign()">Clear Signature</button>
 <button class="blue" onclick="uploadIReV()">Upload to IReV</button>
 <button class="dark" onclick="window.print()">Print EC8A</button><button onclick="location.reload()">Home</button></div>
-
 <div class="card hidden" id="spo"><h2>SPO Dashboard</h2><div id="spoData"></div>
-<h2>EC8B Ward Collation</h2><div id="ec8b"></div><h2>IReV Uploads</h2><div id="irevList">Loading...</div>
+<h2>EC8B Ward Collation</h2><div id="ec8b"></div><h2>IReV Uploads</h2><div id="irevList"></div>
 <button class="dark" onclick="window.print()">Print EC8B</button><button onclick="location.reload()">Home</button></div>
-
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDU70YcphzWHcXjxw2v5z_YrFeVz6FH5yU",authDomain:"nigeria-evoting.firebaseapp.com",projectId:"nigeria-evoting",storageBucket:"nigeria-evoting.firebasestorage.app",messagingSenderId:"64445437175",appId:"1:64445437175:web:811f0a5eae0c1171826ff2"});
 const db=firebase.firestore(),elections=["Presidential","Senatorial","House of Reps"];
@@ -73,50 +63,67 @@ let data={"Presidential":[{name:"Tinubu",party:"APC",color:"#00a651"},{name:"Can
 let electionOpen=true,step=0,selected=null,vin="",pu="",myOTP="",choices={};
 async function loadConfig(){try{let d=await db.collection("settings").doc("config").get();
 if(d.exists){data=d.data().candidates;electionOpen=d.data().open}}catch(e){}
-status.innerText=electionOpen?"Election OPEN ✅":"Election CLOSED ❌"}loadConfig();
+document.getElementById("status").innerText=electionOpen?"Election OPEN ✅":"Election CLOSED ❌"}loadConfig();
 function show(id){["home","login","admin","otpBox","ballot","result","spo"].forEach(i=>document.getElementById(i).classList.add("hidden"));document.getElementById(id).classList.remove("hidden")}
-async function adminLogin(){try{await firebase.auth().signInWithEmailAndPassword(aEmail.value,aPass.value);show("admin");renderAdmin()}catch(e){alert(e.message)}}
-function renderAdmin(){toggleBtn.innerText=electionOpen?"Close Election":"Open Election";
-candList.innerHTML=elections.map(e=>"<h4>"+e+"</h4>"+data[e].map((c,i)=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><button class="red" style="width:auto" onclick="delCand('${e}',${i})">Delete</button></div>`).join("")).join("")}
+async function adminLogin(){try{await firebase.auth().signInWithEmailAndPassword(document.getElementById("aEmail").value,document.getElementById("aPass").value);show("admin");renderAdmin()}catch(e){alert(e.message)}}
+function renderAdmin(){document.getElementById("toggleBtn").innerText=electionOpen?"Close Election":"Open Election";
+document.getElementById("candList").innerHTML=elections.map(e=>"<h4>"+e+"</h4>"+data[e].map((c,i)=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><button class="red" style="width:auto" onclick="delCand('${e}',${i})">Delete</button></div>`).join("")).join("")}
 async function saveConfig(){await db.collection("settings").doc("config").set({candidates:data,open:electionOpen});alert("Saved online ✅");loadConfig()}
 async function toggleElection(){electionOpen=!electionOpen;await saveConfig();renderAdmin()}
-async function addCandidate(){data[cElection.value].push({name:cName.value,party:cParty.value.toUpperCase(),color:cColor.value});await saveConfig();renderAdmin()}
+async function addCandidate(){data[document.getElementById("cElection").value].push({name:document.getElementById("cName").value,party:document.getElementById("cParty").value.toUpperCase(),color:document.getElementById("cColor").value});await saveConfig();renderAdmin()}
 async function delCand(e,i){data[e].splice(i,1);await saveConfig();renderAdmin()}
-async function registerVoter(){
- if(!rVin.value||!rName.value)return alert("Enter VIN and Name");
- await db.collection("registered").doc(rVin.value.trim()).set({name:rName.value,pu:rPu.value});
- let qr="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent("VIN:"+rVin.value+"|"+rName.value+"|"+rPu.value);
- voterCard.innerHTML=`<div class="vcard"><h3>🇳🇬 VOTER CARD</h3><img src="${qr}"><p><b>${rName.value}</b><br>VIN: ${rVin.value}<br>${rPu.value}</p><button onclick="window.print()">Print Voter Card</button></div>`;
-}
-async function sendOTP(){
- if(!electionOpen)return alert("Election closed");
- vin=document.getElementById("vin").value.trim();pu=document.getElementById("pu").value;
- if(!vin||!phone.value)return alert("Enter VIN and Phone");
- let reg=await db.collection("registered").doc(vin).get();
- if(!reg.exists)return alert("VIN not registered");
- if((await db.collection("voters").doc(vin).get()).exists)return alert("Already voted");
- myOTP=Math.floor(1000+Math.random()*9000)+"";show("otpBox");
- otpMsg.innerHTML="Welcome <b>"+reg.data().name+"</b><br>Demo OTP: <b>"+myOTP+"</b>";
-}
-function verifyOTP(){if(otp.value.trim()!=myOTP)return alert("Wrong OTP");step=0;choices={};show("ballot");showBallot()}
-function showBallot(){selected=null;let e=elections[step];title.innerText=e+" Ballot";
-parties.innerHTML=data[e].map(c=>`<div class="party" onclick="pick('${c.party}',this)"><div class="logo" style="background:${c.color}">${c.party}</div><div><b>${c.party}</b><br>${c.name}<br><small>👆 Thumbprint</small></div></div>`).join("")}
+async function registerVoter(){let v=document.getElementById("rVin").value.trim(),n=document.getElementById("rName").value,p=document.getElementById("rPu").value;
+if(!v||!n)return alert("Enter VIN and Name");
+await db.collection("registered").doc(v).set({name:n,pu:p});
+let qr="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent("VIN:"+v+"|"+n+"|"+p);
+document.getElementById("voterCard").innerHTML=`<div class="vcard"><h3>🇳🇬 VOTER CARD</h3><img src="${qr}"><p><b>${n}</b><br>VIN: ${v}<br>${p}</p></div>`}
+async function sendOTP(){if(!electionOpen)return alert("Election closed");
+vin=document.getElementById("vin").value.trim();pu=document.getElementById("pu").value;
+if(!vin||!document.getElementById("phone").value)return alert("Enter VIN and Phone");
+let reg=await db.collection("registered").doc(vin).get();
+if(!reg.exists)return alert("VIN not registered");
+if((await db.collection("voters").doc(vin).get()).exists)return alert("Already voted");
+myOTP=Math.floor(1000+Math.random()*9000)+"";show("otpBox");
+document.getElementById("otpMsg").innerHTML="Welcome <b>"+reg.data().name+"</b><br>Demo OTP: <b>"+myOTP+"</b>"}
+function verifyOTP(){if(document.getElementById("otp").value.trim()!=myOTP)return alert("Wrong OTP");step=0;choices={};show("ballot");showBallot()}
+function showBallot(){selected=null;let e=elections[step];document.getElementById("title").innerText=e+" Ballot";
+document.getElementById("parties").innerHTML=data[e].map(c=>`<div class="party" onclick="pick('${c.party}',this)"><div class="logo" style="background:${c.color}">${c.party}</div><div><b>${c.party}</b><br>${c.name}<br><small>👆 Thumbprint</small></div></div>`).join("")}
 function pick(p,el){selected=p;document.querySelectorAll(".party").forEach(x=>x.classList.remove("sel"));el.classList.add("sel")}
 async function next(){if(!selected)return alert("Select candidate");
 choices[elections[step]]=selected;step++;if(step<3)return showBallot();
 await db.collection("voters").doc(vin).set({pu:pu,time:new Date()});
 await db.collection("votes").add({pu:pu,choices:choices,time:new Date()});
-show("result");puName.innerText=pu;loadResults("res");initSign()}
-async function loadResults(id){
- let snap=await db.collection("votes").get(),reg=await db.collection("registered").get(),counts={};
- elections.forEach(e=>{counts[e]={};data[e].forEach(c=>counts[e][c.party]=0)});
- snap.forEach(d=>elections.forEach(e=>{let p=d.data().choices[e];if(p)counts[e][p]=(counts[e][p]||0)+1}));
- let turnout=reg.size?Math.round(snap.size/reg.size*100):0;
- document.getElementById(id).innerHTML=elections.map(e=>{
-  let sorted=[...data[e]].sort((a,b)=>(counts[e][b.party]||0)-(counts[e][a.party]||0));
-  let max=Math.max(1,...sorted.map(c=>counts[e][c.party]||0));
-  return "<h3>"+e+"</h3><p>🏆 Leading: <b>"+sorted[0].party+" - "+sorted[0].name+"</b></p>"+
-  sorted.map(c=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><b>${counts[e][c.party]||0}</b></div><div class="bar" style="background:${c.color};width:${(counts[e][c.party]||0)/max*100}%"></div>`).join("")
+show("result");document.getElementById("puName").innerText=pu;loadResults("res");initSign()}
+async function loadResults(id){let snap=await db.collection("votes").get(),reg=await db.collection("registered").get(),counts={};
+elections.forEach(e=>{counts[e]={};data[e].forEach(c=>counts[e][c.party]=0)});
+snap.forEach(d=>elections.forEach(e=>{let p=d.data().choices[e];if(p)counts[e][p]=(counts[e][p]||0)+1}));
+document.getElementById(id).innerHTML=elections.map(e=>{
+let sorted=[...data[e]].sort((a,b)=>(counts[e][b.party]||0)-(counts[e][a.party]||0));
+let max=Math.max(1,...sorted.map(c=>counts[e][c.party]||0));
+return "<h3>"+e+"</h3><p>🏆 Leading: <b>"+sorted[0].party+" - "+sorted[0].name+"</b></p>"+
+sorted.map(c=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><b>${counts[e][c.party]||0}</b></div><div class="bar" style="background:${c.color};width:${(counts[e][c.party]||0)/max*100}%"></div>`).join("")
+}).join("")+`<p><b>Total Votes:</b> ${snap.size} | <b>Registered:</b> ${reg.size} | <b>Turnout:</b> ${reg.size?Math.round(snap.size/reg.size*100):0}%</p>`}
+async function showSPO(){show("spo");
+let reg=await db.collection("registered").get(),v=await db.collection("voters").get();
+document.getElementById("spoData").innerHTML=`<div class="row"><span>Registered</span><b>${reg.size}</b></div><div class="row"><span>Voted</span><b>${v.size}</b></div><div class="row"><span>Turnout</span><b>${reg.size?Math.round(v.size/reg.size*100):0}%</b></div>`;
+loadResults("ec8b");
+let ir=await db.collection("irev").get();
+document.getElementById("irevList").innerHTML=ir.empty?"No IReV upload yet":ir.docs.map(d=>{let x=d.data();return `<div class="row"><span>${x.pu}<br>${x.agent} (${x.party})</span></div>${x.photo?`<img src="${x.photo}" style="width:100%">`:""}${x.signature?`<img src="${x.signature}" style="width:60%">`:""}`}).join("")}
+let drawing=false,ctx,signPad;
+function initSign(){signPad=document.getElementById("signPad");ctx=signPad.getContext("2d");ctx.lineWidth=3;
+let pos=e=>{let r=signPad.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*500/r.width,(t.clientY-r.top)*140/r.height]};
+signPad.onmousedown=signPad.ontouchstart=e=>{drawing=true;ctx.beginPath();ctx.moveTo(...pos(e))};
+signPad.onmousemove=signPad.ontouchmove=e=>{if(drawing){ctx.lineTo(...pos(e));ctx.stroke()}};
+signPad.onmouseup=signPad.ontouchend=()=>drawing=false}
+function clearSign(){if(ctx)ctx.clearRect(0,0,500,140)}
+function uploadIReV(){let f=document.getElementById("ec8aPhoto").files[0],agent=document.getElementById("agentName").value;
+if(!f||!agent)return alert("Add EC8A photo and agent name");
+let img=new Image(),reader=new FileReader();
+reader.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),s=Math.min(1,800/img.width);
+c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+await db.collection("irev").add({pu:pu,agent:agent,party:document.getElementById("agentParty").value,photo:c.toDataURL("image/jpeg",.7),signature:signPad.toDataURL(),time:new Date()});
+alert("Uploaded to IReV ✅")};img.src=reader.result};reader.readAsDataURL(f)}
+</script></body></html>.map(c=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><b>${counts[e][c.party]||0}</b></div><div class="bar" style="background:${c.color};width:${(counts[e][c.party]||0)/max*100}%"></div>`).join("")
  }).join("")+`<p><b>Total Votes:</b> ${snap.size} | <b>Registered:</b> ${reg.size} | <b>Turnout:</b> ${turnout}%</p>`;
 }
 async function showSPO(){show("spo");
