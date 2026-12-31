@@ -123,31 +123,4 @@ reader.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),s
 c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
 await db.collection("irev").add({pu:pu,agent:agent,party:document.getElementById("agentParty").value,photo:c.toDataURL("image/jpeg",.7),signature:signPad.toDataURL(),time:new Date()});
 alert("Uploaded to IReV ✅")};img.src=reader.result};reader.readAsDataURL(f)}
-</script></body></html>.map(c=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><b>${counts[e][c.party]||0}</b></div><div class="bar" style="background:${c.color};width:${(counts[e][c.party]||0)/max*100}%"></div>`).join("")
- }).join("")+`<p><b>Total Votes:</b> ${snap.size} | <b>Registered:</b> ${reg.size} | <b>Turnout:</b> ${turnout}%</p>`;
-}
-async function showSPO(){show("spo");
- let reg=await db.collection("registered").get(),v=await db.collection("voters").get();
- spoData.innerHTML=`<div class="row"><span>Registered</span><b>${reg.size}</b></div><div class="row"><span>Voted</span><b>${v.size}</b></div><div class="row"><span>Turnout</span><b>${reg.size?Math.round(v.size/reg.size*100):0}%</b></div>`;
- loadResults("ec8b");
- let ir=await db.collection("irev").get();
- irevList.innerHTML=ir.empty?"No IReV upload yet":ir.docs.map(d=>{let x=d.data();return `<div class="row"><span>${x.pu}<br>${x.agent} (${x.party})</span></div>${x.photo?`<img src="${x.photo}" style="width:100%">`:""}${x.signature?`<img src="${x.signature}" style="width:60%">`:""}`}).join("");
-}
-let drawing=false,ctx;
-function initSign(){ctx=signPad.getContext("2d");ctx.lineWidth=3;
- let pos=e=>{let r=signPad.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*500/r.width,(t.clientY-r.top)*140/r.height]};
- signPad.onmousedown=signPad.ontouchstart=e=>{drawing=true;ctx.beginPath();ctx.moveTo(...pos(e))};
- signPad.onmousemove=signPad.ontouchmove=e=>{if(drawing){ctx.lineTo(...pos(e));ctx.stroke()}};
- signPad.onmouseup=signPad.ontouchend=()=>drawing=false}
-function clearSign(){ctx.clearRect(0,0,500,140)}
-function uploadIReV(){
- let f=ec8aPhoto.files[0];if(!f||!agentName.value)return alert("Add EC8A photo and agent name");
- let img=new Image(),reader=new FileReader();
- reader.onload=()=>{img.onload=async()=>{
-  let c=document.createElement("canvas"),s=Math.min(1,800/img.width);
-  c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  await db.collection("irev").add({pu:pu,agent:agentName.value,party:agentParty.value,photo:c.toDataURL("image/jpeg",.7),signature:signPad.toDataURL(),time:new Date()});
-  alert("Uploaded to IReV ✅")};img.src=reader.result};
- reader.readAsDataURL(f);
-}
 </script></body></html>
