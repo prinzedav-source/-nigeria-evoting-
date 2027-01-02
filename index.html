@@ -100,7 +100,7 @@ snap.forEach(d=>elections.forEach(e=>{let p=d.data().choices[e];if(p)counts[e][p
 document.getElementById(id).innerHTML=elections.map(e=>{
 let sorted=[...data[e]].sort((a,b)=>(counts[e][b.party]||0)-(counts[e][a.party]||0));
 let max=Math.max(1,...sorted.map(c=>counts[e][c.party]||0));
-return "<h3>"+e+"</h3><p>🏆 Leading: <b>"+sorted[0].party+" - "+sorted[0].name :"No votes yet")+"</b></p>"+
+return "<h3>"+e+"</h3><p>🏆 Leading: <b>"+sorted[0].party+" - "+sorted[0].name:"No votes yet")+"</b></p>"+
 sorted.map(c=>`<div class="row"><span><b>${c.party}</b> ${c.name}</span><b>${counts[e][c.party]||0}</b></div><div class="bar" style="background:${c.color};width:${(counts[e][c.party]||0)/max*100}%"></div>`).join("")
 }).join("")+`<p><b>Total Votes:</b> ${snap.size} | <b>Registered:</b> ${reg.size} | <b>Turnout:</b> ${reg.size?Math.round(snap.size/reg.size*100):0}%</p>`}
 async function showSPO(){show("spo");
